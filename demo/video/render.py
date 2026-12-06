@@ -21,7 +21,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 RAW = os.environ.get("RAW", os.path.join(HERE, "..", "raw", "screen-recording-2026-11-20.mov"))
-VOICE = os.environ.get("VOICE", "Samantha")
+VOICE = os.environ.get("VOICE", "ming")   # vo/<VOICE>_<key>.wav: "ming" (make_voice_ming.py) or a macOS voice (make_voice.py)
 MODE = sys.argv[1]
 OUT = sys.argv[2]
 FPS = 10 if MODE == "draft" else 30

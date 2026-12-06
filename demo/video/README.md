@@ -30,14 +30,28 @@ narrated demo, `demo/interject-desktop-demo.mp4`, and the pictures in
 
 ## Running it
 
-You need macOS (for the `say` voice), `ffmpeg`, and a Python with
-`numpy`, `scipy`, `opencv-python` and `Pillow`. The raw recording is not
+You need macOS, `ffmpeg`, and a Python with `numpy`, `scipy`,
+`opencv-python` and `Pillow`.
+
+The narration is read by local voice models on a Mac with Apple silicon:
+Qwen3-TTS VoiceDesign invents the narrator once from a written description,
+and Ming-3.0-tts reads every line in that voice. `make_voice_ming.py` drives
+them through the workers and the `mlxaudio` environment of a separate video
+tool (VideoGeneration). It reads each sentence separately, reads again any
+sentence that ends too abruptly or sounds unlike the rest, and slows the
+voice to 90% speed. `check` has the Whisper speech-to-text model write down
+what each clip says, to compare with the script. Without that tool, `python make_voice.py` records the lines with
+macOS's `say` voice instead; render with `VOICE=Samantha`. The raw recording is not
 in the repository (it is 440 MB). Put it at
 `demo/raw/screen-recording-2026-11-20.mov`, or point `RAW` at it.
 
 ```bash
 cd demo/video
-python make_voice.py
+export VG_WORKERS=/path/to/VideoGeneration/engine/workers
+PY=~/VideoGenerationData/envs/mlxaudio/bin/python
+$PY make_voice_ming.py design      # once: make the narrator sample
+$PY make_voice_ming.py read        # read every line (about 2 minutes)
+$PY make_voice_ming.py check       # compare what was said with the script
 python render.py draft draft.mp4
 python render.py full ../interject-desktop-demo.mp4
 python make_stills.py ../raw/screen-recording-2026-11-20.mov ../stills
